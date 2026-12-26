@@ -1,0 +1,78 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Reset Password — Sunara</title>
+<style>
+  body { margin:0; font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif; background:#FFF8F1; color:#4A3F55;
+         display:flex; min-height:100vh; align-items:center; justify-content:center; padding:24px; box-sizing:border-box; }
+  .card { background:#fff; border-radius:24px; padding:40px 32px; max-width:420px; width:100%; text-align:center;
+          box-shadow:0 12px 40px rgba(95,168,160,.18); box-sizing:border-box; }
+  .icon { font-size:56px; }
+  h1 { font-size:26px; margin:16px 0 8px; }
+  p { color:#8B7D94; font-size:16px; line-height:1.5; margin:0 0 20px; }
+  input { width:100%; padding:14px 16px; border:1px solid #E7DEF7; border-radius:14px; font-size:16px;
+          margin-bottom:12px; box-sizing:border-box; color:#4A3F55; background:#FFF8F1; }
+  button { width:100%; padding:14px; border:0; border-radius:14px; background:#5FA8A0; color:#fff;
+           font-size:16px; font-weight:700; cursor:pointer; }
+  button:disabled { opacity:.6; }
+  .msg { margin-top:16px; font-size:15px; }
+  .brand { margin-top:28px; font-size:13px; color:#5FA8A0; font-weight:700; letter-spacing:.04em; }
+</style>
+</head>
+<body>
+  <div class="card">
+    <div class="icon">🌇</div>
+    <h1>Reset Password</h1>
+    <p>Choose a new password for your Sunara account.</p>
+    <input id="pw" type="password" placeholder="New password" autocomplete="new-password">
+    <input id="pw2" type="password" placeholder="Repeat new password" autocomplete="new-password">
+    <button id="btn">Set New Password</button>
+    <div class="msg" id="msg"></div>
+    <div class="brand">SUNARA BY ZENZO</div>
+  </div>
+<script>
+  const SUPABASE_URL = "https://tprwaohbjhwjkoxkeeko.supabase.co";
+  const SUPABASE_KEY = "PASTE_PUBLISHABLE_KEY_HERE";
+  const hash = new URLSearchParams(window.location.hash.slice(1));
+  const token = hash.get("access_token");
+  const msg = document.getElementById("msg");
+  const btn = document.getElementById("btn");
+  if (!token) {
+    msg.textContent = "This reset link is invalid or has expired. Please request a new one from the Sunara app.";
+    btn.disabled = true;
+  }
+  btn.onclick = async () => {
+    const pw = document.getElementById("pw").value;
+    const pw2 = document.getElementById("pw2").value;
+    if (pw.length < 6) { msg.textContent = "Password must be at least 6 characters."; return; }
+    if (pw !== pw2) { msg.textContent = "Passwords do not match."; return; }
+    btn.disabled = true;
+    msg.textContent = "Setting your new password...";
+    try {
+      const res = await fetch(SUPABASE_URL + "/auth/v1/user", {
+        method: "PUT",
+        headers: {
+          "apikey": SUPABASE_KEY,
+          "Authorization": "Bearer " + token,
+          "Content-Type": "application/json"
+        },
+        body: JSON.stringify({ password: pw })
+      });
+      if (res.ok) {
+        msg.textContent = "Password changed. Open the Sunara app and log in with your new password.";
+        btn.textContent = "Done";
+      } else {
+        const data = await res.json().catch(() => ({}));
+        msg.textContent = data.msg || data.message || "Something went wrong. Please request a new reset link.";
+        btn.disabled = false;
+      }
+    } catch (e) {
+      msg.textContent = "Network error. Please try again.";
+      btn.disabled = false;
+    }
+  };
+</script>
+</body>
+</html>
