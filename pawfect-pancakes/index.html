@@ -1,0 +1,394 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Pawfect Pancakes</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    user-select: none; -webkit-user-select: none; touch-action: manipulation; overflow: hidden;
+    font-family: "Segoe UI", Arial, sans-serif;
+    background: #fff6e9;
+    color: #5b3a29;
+    min-height: 100vh;
+    display: flex;
+    justify-content: center;
+  }
+  .game {
+    width: min(520px, 100%);
+    height: 100dvh;
+    padding: 16px;
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+    background: linear-gradient(#fff6e9, #ffe9d6); border-top: 14px solid #f6a6b2; box-shadow: 0 0 0 4px #fff inset;
+  }
+  .hud { flex-wrap: wrap;
+    display: flex;
+    justify-content: space-between;
+    gap: 8px;
+    font-weight: 700;
+  }
+  .hud span {
+    background: #ffffff;
+    border: 2px solid #f3d9bd;
+    border-radius: 999px;
+    padding: 7px 12px;
+    font-size: 14px;
+  }
+  .customer-area {
+    display: flex;
+    align-items: flex-start;
+    gap: 14px;
+    margin-top: 8px;
+  }
+  .cat { animation: bob 2.4s ease-in-out infinite;
+    width: 150px;
+    height: 150px;
+    flex: 0 0 auto;
+    position: relative;
+  }
+  .bubble { background:#ffffff; border:3px solid #f3d9bd; border-radius:22px; padding:14px; flex:1; }
+  .bubble h2 { font-size: 19px; margin-bottom: 10px; }
+  .chip {
+    display: inline-block;
+    background: #fff1f2;
+    border: 2px solid #f6c6cf;
+    border-radius: 999px;
+    padding: 6px 11px;
+    margin: 0 5px 6px 0;
+    font-weight: 700;
+    font-size: 14px;
+  }
+  .plate-area { text-align: center; margin-top: 4px; }
+  .pancake {
+    width: 210px; height: 46px;
+    background: #f2c078;
+    border: 4px solid #dda458;
+    border-radius: 50%;
+    margin: 0 auto -18px;
+    position: relative;
+  }
+  .plate {
+    width: 280px; height: 54px;
+    background: #ffffff;
+    border: 4px solid #ead9c8;
+    border-radius: 50%;
+    margin: 0 auto;
+  }
+  .message { text-align: center; font-weight: 700; min-height: 24px; background:#ffffff; border:2px solid #f3d9bd; border-radius:999px; padding:8px 12px; }
+  .toppings {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 10px;
+    margin-top: auto;
+  }
+  .topping {
+    border: 3px solid #f0d3ae;
+    background: #ffffff;
+    border-radius: 18px;
+    padding: 13px 6px;
+    font: inherit;
+    font-weight: 700;
+    color: #5b3a29;
+    cursor: pointer;
+  }
+  .dot {
+    width: 26px; height: 26px;
+    border-radius: 50%;
+    margin: 0 auto 6px;
+  }
+  .overlay {
+    position: fixed; inset: 0;
+    background: rgba(91, 58, 41, .45);
+    display: flex; align-items: center; justify-content: center;
+    padding: 20px;
+  }
+  .card {
+    background: #ffffff;
+    border-radius: 28px;
+    padding: 30px 24px;
+    text-align: center;
+    width: min(390px, 100%);
+  }
+  .card h1 { font-size: 36px; margin-bottom: 10px; }
+  .card p { line-height: 1.5; margin-bottom: 20px; }
+  .play {
+    border: 0;
+    background: #f28c4b;
+    color: #ffffff;
+    font: inherit;
+    font-size: 20px;
+    font-weight: 800;
+    border-radius: 999px;
+    padding: 14px 42px;
+    cursor: pointer;
+  }
+  .hidden { display: none; }
+  .controls { display: flex; justify-content: center; gap: 8px; }
+  .control { border: 2px solid #f0d3ae; background: #ffffff; border-radius: 999px; padding: 7px 14px; font: inherit; font-weight: 700; color: #5b3a29; cursor: pointer; }
+  .how { display: block; margin: 14px auto 0; border: 0; background: none; font: inherit; font-weight: 700; color: #d96f32; cursor: pointer; text-decoration: underline; }
+  .chip.done { background: #d9f2df; border-color: #8fd0a0; text-decoration: line-through; }
+  .landed-wrap { min-height: 34px; display: flex; justify-content: center; gap: 8px; margin-bottom: -12px; position: relative; z-index: 2; }
+  .landed { width: 38px; height: 38px; animation: pop .25s ease; }
+  .topping svg { width: 44px; height: 44px; display: block; margin: 0 auto 4px; }
+  .landed svg { width: 38px; height: 38px; }
+  @keyframes bob { 0%,100% { transform: translateY(0); } 50% { transform: translateY(-6px); } }
+  @keyframes pop { from { transform: scale(.4); } to { transform: scale(1); } }
+  .topping:active { transform: scale(.96); }
+  .hearts { min-height: 30px; display: flex; justify-content: center; gap: 6px; }
+  .hearts svg { animation: floatUp 1.2s ease forwards; }
+  @media (max-height: 700px) { .cat { width: 110px; height: 110px; } .cat svg { width: 110px; height: 110px; } .topping svg { width: 32px; height: 32px; } .topping { padding: 8px 4px; } }
+  @keyframes floatUp { from { transform: translateY(8px) scale(.7); opacity: 0; } 30% { opacity: 1; } to { transform: translateY(-14px) scale(1.1); opacity: 0; } }
+</style>
+</head>
+<body>
+  <main class="game">
+    <div class="hud">
+      <span id="score">Score: 0</span>
+      <span id="coins">Coins: 0</span>
+      <span id="streak">Streak: 0</span>
+      <span id="best">Best: 0</span>
+      <span id="servedCount">Served: 0</span>
+    </div>
+
+    <div class="controls">
+      <button class="control" id="pauseButton">Pause</button>
+      <button class="control" id="soundButton">Sound: On</button>
+      <button class="control" id="restartButton">Restart</button>
+    </div>
+    <section class="customer-area">
+      <div class="cat" id="customer"></div>
+      <div class="bubble">
+        <h2 id="customerName">Mimi wants:</h2>
+<div id="orderChips"></div>
+      </div>
+    </section>
+
+    <section class="plate-area">
+      <div class="landed-wrap" id="landed"></div>
+      <div class="pancake"></div>
+      <div class="pancake"></div>
+      <div class="plate"></div>
+    </section>
+
+    <div class="hearts" id="hearts"></div>
+    <p class="message" id="message">Tap the toppings in the correct order.</p>
+
+    <section class="toppings">
+      <button class="topping" data-topping="Strawberry"><div class="dot" style="background:#ef476f"></div>Strawberry</button>
+      <button class="topping" data-topping="Chocolate"><div class="dot" style="background:#7b4a2b"></div>Chocolate</button>
+      <button class="topping" data-topping="Banana"><div class="dot" style="background:#ffd166"></div>Banana</button>
+      <button class="topping" data-topping="Honey"><div class="dot" style="background:#f4a261"></div>Honey</button>
+      <button class="topping" data-topping="Blueberry"><div class="dot" style="background:#4361ee"></div>Blueberry</button>
+      <button class="topping" data-topping="Cream"><div class="dot" style="background:#ffffff;border:2px solid #ead9c8"></div>Cream</button>
+    </section>
+  </main>
+
+  <div class="overlay" id="startScreen">
+    <div class="card">
+      <h1 id="cardTitle">Pawfect Pancakes</h1>
+      <p id="cardText">Make pancakes for cute animal customers. Tap each topping in the order shown.</p>
+      <button class="play" id="playButton">Play</button>
+      <button class="how" id="howButton">How to Play</button>
+    </div>
+  </div>
+
+<script>
+  const toppingColors = {
+    Strawberry: "#ef476f", Chocolate: "#7b4a2b", Banana: "#ffd166",
+    Honey: "#f4a261", Blueberry: "#4361ee", Cream: "#ffffff"
+  };
+  const toppingNames = Object.keys(toppingColors);
+
+  const customers = [
+    { name: "Mimi", face: "#ffb26b", outline: "#e8894a", shirt: "#58b7ae",
+      ears: '<path d="M38 82 L24 24 Q24 10 38 16 L82 44 Z" fill="#ffb26b" stroke="#e8894a" stroke-width="5" stroke-linejoin="round"/><path d="M162 82 L176 24 Q176 10 162 16 L118 44 Z" fill="#ffb26b" stroke="#e8894a" stroke-width="5" stroke-linejoin="round"/><path d="M42 68 L35 34 L66 50 Z" fill="#ffc2d1"/><path d="M158 68 L165 34 L134 50 Z" fill="#ffc2d1"/>',
+      extra: '<path d="M82 45 Q86 58 82 68 M100 41 Q104 55 100 66 M118 45 Q114 58 118 68" fill="none" stroke="#e8894a" stroke-width="5" stroke-linecap="round"/><path d="M28 122 L58 128 M30 140 L58 136 M172 122 L142 128 M170 140 L142 136" stroke="#d99a68" stroke-width="3" stroke-linecap="round"/>',
+      accessory: '<g transform="rotate(18 158 38)"><ellipse cx="140" cy="38" rx="18" ry="12" fill="#ef476f"/><ellipse cx="176" cy="38" rx="18" ry="12" fill="#ef476f"/><circle cx="158" cy="38" r="9" fill="#d90452"/></g>' },
+    { name: "Bunbun", face: "#fff7fb", outline: "#e8b7cc", shirt: "#b8a7e8",
+      ears: '<ellipse cx="62" cy="42" rx="20" ry="46" fill="#fff7fb" stroke="#e8b7cc" stroke-width="5" transform="rotate(-12 62 42)"/><ellipse cx="138" cy="42" rx="20" ry="46" fill="#fff7fb" stroke="#e8b7cc" stroke-width="5" transform="rotate(12 138 42)"/><ellipse cx="62" cy="46" rx="9" ry="32" fill="#ffc2d1" transform="rotate(-12 62 46)"/><ellipse cx="138" cy="46" rx="9" ry="32" fill="#ffc2d1" transform="rotate(12 138 46)"/>',
+      extra: '<path d="M94 138 L106 138 L103 150 L97 150 Z" fill="#ffffff" stroke="#e8b7cc" stroke-width="2"/>',
+      accessory: '<g><circle cx="150" cy="52" r="9" fill="#ffd166"/><circle cx="164" cy="60" r="9" fill="#ffd166"/><circle cx="158" cy="74" r="9" fill="#ffd166"/><circle cx="143" cy="72" r="9" fill="#ffd166"/><circle cx="140" cy="58" r="9" fill="#ffd166"/><circle cx="152" cy="62" r="7" fill="#ef476f"/></g>' },
+    { name: "Bruno", face: "#b07a4f", outline: "#8a5a36", shirt: "#5b8def",
+      ears: '<circle cx="42" cy="58" r="27" fill="#b07a4f" stroke="#8a5a36" stroke-width="5"/><circle cx="158" cy="58" r="27" fill="#b07a4f" stroke="#8a5a36" stroke-width="5"/><circle cx="42" cy="58" r="13" fill="#e8c39a"/><circle cx="158" cy="58" r="13" fill="#e8c39a"/>',
+      extra: '',
+      accessory: '<g><path d="M100 178 L78 166 L78 190 Z" fill="#ef476f"/><path d="M100 178 L122 166 L122 190 Z" fill="#ef476f"/><circle cx="100" cy="178" r="8" fill="#d90452"/></g>' },
+    { name: "Foxy", face: "#f28c4b", outline: "#d96f32", shirt: "#2a9d8f",
+      ears: '<path d="M36 86 L22 18 Q24 6 38 14 L84 44 Z" fill="#f28c4b" stroke="#d96f32" stroke-width="5" stroke-linejoin="round"/><path d="M164 86 L178 18 Q176 6 162 14 L116 44 Z" fill="#f28c4b" stroke="#d96f32" stroke-width="5" stroke-linejoin="round"/><path d="M34 44 L29 22 L52 36 Z" fill="#5b3a29"/><path d="M166 44 L171 22 L148 36 Z" fill="#5b3a29"/>',
+      extra: '<path d="M24 112 Q48 150 78 158 Q50 168 30 142 Z" fill="#fff3e2"/><path d="M176 112 Q152 150 122 158 Q150 168 170 142 Z" fill="#fff3e2"/>',
+      accessory: '<path d="M58 176 Q100 192 142 176 L142 192 Q100 206 58 192 Z" fill="#ffd166"/>' },
+    { name: "Piko", face: "#ffffff", outline: "#cfd8dc", shirt: "#7fd1b9",
+      ears: '<circle cx="42" cy="56" r="28" fill="#37474f"/><circle cx="158" cy="56" r="28" fill="#37474f"/>',
+      extra: '<ellipse cx="67" cy="104" rx="19" ry="25" fill="#37474f" transform="rotate(-18 67 104)"/><ellipse cx="133" cy="104" rx="19" ry="25" fill="#37474f" transform="rotate(18 133 104)"/>',
+      accessory: '<path d="M148 34 Q176 10 184 34 Q166 56 148 34 Z" fill="#57a773"/><path d="M150 34 Q166 28 182 34" fill="none" stroke="#2f6b45" stroke-width="3"/>' }
+  ];
+
+
+  function toppingSVG(name) {
+    const art = {
+      Strawberry: '<path d="M24 42 C10 30 8 18 16 13 C21 10 27 10 32 13 C40 18 38 30 24 42 Z" fill="#ef476f" stroke="#c9184a" stroke-width="2"/><path d="M14 13 Q24 4 34 13 Q28 10 24 16 Q20 10 14 13 Z" fill="#57a773"/><circle cx="19" cy="23" r="1.6" fill="#ffe5ec"/><circle cx="28" cy="25" r="1.6" fill="#ffe5ec"/><circle cx="23" cy="32" r="1.6" fill="#ffe5ec"/>',
+      Chocolate: '<rect x="10" y="9" width="28" height="31" rx="5" fill="#7b4a2b" stroke="#5b3a29" stroke-width="2"/><rect x="15" y="14" width="8" height="9" rx="2" fill="#9c6644"/><rect x="25" y="14" width="8" height="9" rx="2" fill="#9c6644"/><rect x="15" y="25" width="8" height="9" rx="2" fill="#9c6644"/><rect x="25" y="25" width="8" height="9" rx="2" fill="#9c6644"/>',
+      Banana: '<path d="M10 12 Q14 36 40 40 Q20 46 10 28 Q6 19 10 12 Z" fill="#ffd166" stroke="#e0a800" stroke-width="2"/><path d="M13 16 Q17 33 36 38" fill="none" stroke="#fff3b0" stroke-width="4" stroke-linecap="round"/><path d="M10 12 L14 7" stroke="#57a773" stroke-width="4" stroke-linecap="round"/>',
+      Honey: '<rect x="13" y="16" width="22" height="25" rx="7" fill="#f4a261" stroke="#d97706" stroke-width="2"/><rect x="16" y="10" width="16" height="8" rx="3" fill="#bc6c25"/><path d="M17 25 Q24 20 31 25 L31 36 Q24 40 17 36 Z" fill="#ffb703"/><circle cx="21" cy="30" r="2" fill="#ffe5b4"/>',
+      Blueberry: '<circle cx="24" cy="27" r="16" fill="#4361ee" stroke="#3046b8" stroke-width="2"/><path d="M24 12 Q30 4 38 7 Q35 15 26 15 Z" fill="#57a773"/><circle cx="18" cy="21" r="4" fill="#90caf9"/><path d="M21 31 L24 28 L27 31 L24 34 Z" fill="#3046b8"/>',
+      Cream: '<path d="M13 40 Q8 31 16 27 Q12 19 20 16 Q20 8 27 10 Q34 12 32 18 Q41 21 36 28 Q43 34 35 40 Z" fill="#ffffff" stroke="#ead9c8" stroke-width="2"/><path d="M18 32 Q24 36 31 32" fill="none" stroke="#f3d9bd" stroke-width="3" stroke-linecap="round"/>'
+    };
+    return '<svg viewBox="0 0 48 48" role="img" aria-label="' + name + '">' + art[name] + '</svg>';
+  }
+  function animalSVG(c) {
+    return '<svg viewBox="0 0 200 200" width="150" height="150" role="img" aria-label="' + c.name + '">'
+      + c.ears
+      + '<path d="M42 200 Q100 148 158 200 Z" fill="' + c.shirt + '"/>'
+      + '<ellipse cx="100" cy="108" rx="79" ry="69" fill="' + c.face + '" stroke="' + c.outline + '" stroke-width="5"/>'
+      + c.extra
+      + '<ellipse cx="100" cy="137" rx="43" ry="29" fill="#fff3e2"/>'
+      + '<ellipse cx="67" cy="106" rx="11" ry="17" fill="#40281c"/><ellipse cx="133" cy="106" rx="11" ry="17" fill="#40281c"/>'
+      + '<circle cx="63" cy="99" r="4" fill="#ffffff"/><circle cx="129" cy="99" r="4" fill="#ffffff"/>'
+      + '<circle cx="71" cy="113" r="2.5" fill="#ffffff"/><circle cx="137" cy="113" r="2.5" fill="#ffffff"/>'
+      + '<path d="M53 94 L45 88 M147 94 L155 88" stroke="#40281c" stroke-width="4" stroke-linecap="round"/>'
+      + '<ellipse cx="43" cy="129" rx="15" ry="9" fill="#ff9d9d" opacity=".8"/><ellipse cx="157" cy="129" rx="15" ry="9" fill="#ff9d9d" opacity=".8"/>'
+      + '<path d="M91 126 Q100 120 109 126 Q106 136 100 136 Q94 136 91 126 Z" fill="#e56b7f"/>'
+      + '<path d="M100 136 Q100 145 90 146 M100 136 Q100 145 110 146" fill="none" stroke="#8a4b32" stroke-width="4" stroke-linecap="round"/>'
+      + c.accessory
+      + '<ellipse cx="67" cy="190" rx="20" ry="12" fill="' + c.face + '" stroke="' + c.outline + '" stroke-width="4"/>'
+      + '<ellipse cx="133" cy="190" rx="20" ry="12" fill="' + c.face + '" stroke="' + c.outline + '" stroke-width="4"/>'
+      + '</svg>';
+  }
+
+  let order = [], step = 0, score = 0, coins = 0, streak = 0, served = 0, busy = false;
+  let best = Number(localStorage.getItem("pawfectBest") || 0) || 0;
+  let customer = customers[0];
+  let paused = false, soundOn = true;
+  const sounds = {
+    tap: new Audio("audio/tap.mp3"),
+    wrong: new Audio("audio/wrong.mp3"),
+    serve: new Audio("audio/serve.mp3"),
+    music: new Audio("audio/music.mp3")
+  };
+  sounds.music.loop = true; sounds.music.volume = 0.5;
+  function playSound(name) {
+    if (!soundOn) return;
+    try { sounds[name].currentTime = 0; sounds[name].play(); } catch (e) {}
+  }
+  let bridgeReady = false;
+  function saveBest() {
+    localStorage.setItem("pawfectBest", best);
+    if (bridgeReady && window.bridge && bridge.storage) {
+      bridge.storage.set("pawfectBest", String(best)).catch(function () {});
+    }
+  }
+  function showBreakAd(done) {
+    if (bridgeReady && window.bridge && bridge.advertisement && bridge.advertisement.isInterstitialSupported) {
+      paused = true; sounds.music.pause();
+      bridge.advertisement.showInterstitial("level_complete");
+      const check = setInterval(function () {
+        const st = bridge.advertisement.interstitialState;
+        if (st === "closed" || st === "failed") {
+          clearInterval(check); paused = false;
+          if (soundOn) sounds.music.play().catch(function () {});
+          done();
+        }
+      }, 400);
+      setTimeout(function () { clearInterval(check); if (paused) { paused = false; done(); } }, 30000);
+    } else { done(); }
+  }
+  if (window.bridge) {
+    bridge.initialize().then(function () {
+      bridgeReady = true;
+      if (bridge.storage) {
+        bridge.storage.get("pawfectBest").then(function (data) {
+          const raw = (data && typeof data === "object") ? (data.pawfectBest ?? data.value ?? data.best ?? 0) : data;
+          const v = Number(raw || 0) || 0;
+          if (v > best) { best = v; updateHud(); }
+        }).catch(function () {});
+      }
+      if (bridge.platform) bridge.platform.sendMessage("game_ready");
+    }).catch(function () {});
+  }
+
+  function updateHud() {
+    document.getElementById("score").textContent = "Score: " + score;
+    document.getElementById("coins").textContent = "Coins: " + coins;
+    document.getElementById("streak").textContent = "Streak: " + streak;
+    if (score > best) { best = score; saveBest(); }
+    document.getElementById("best").textContent = "Best: " + best;
+    document.getElementById("servedCount").textContent = "Served: " + served;
+  }
+  function showHearts() {
+    const heart = '<svg width="28" height="28" viewBox="0 0 24 24"><path d="M12 21 C5 15 2 11 2 7.5 C2 4.5 4.5 2 7.5 2 C9.5 2 11.2 3 12 4.5 C12.8 3 14.5 2 16.5 2 C19.5 2 22 4.5 22 7.5 C22 11 19 15 12 21 Z" fill="#ef476f"/></svg>';
+    document.getElementById("hearts").innerHTML = heart + heart + heart;
+  }
+  function newOrder() {
+    customer = customers[served % customers.length];
+    document.getElementById("customer").innerHTML = animalSVG(customer);
+    document.getElementById("customerName").textContent = customer.name + " wants:";
+    document.getElementById("hearts").innerHTML = "";
+    const size = Math.min(2 + Math.floor(served / 3), 4);
+    order = [];
+    while (order.length < size) {
+      const pick = toppingNames[Math.floor(Math.random() * toppingNames.length)];
+      if (!order.includes(pick)) order.push(pick);
+    }
+    step = 0; busy = false;
+    document.getElementById("landed").innerHTML = "";
+    document.getElementById("orderChips").innerHTML =
+      order.map(name => '<span class="chip">' + name + '</span>').join("");
+    document.getElementById("message").textContent = "Tap the toppings in the correct order.";
+  }
+  function tapTopping(name) {
+    if (busy || paused) return;
+    if (name !== order[step]) {
+      streak = 0; updateHud(); playSound("wrong");
+      document.getElementById("message").textContent = "Oops! Try " + order[step] + " next.";
+      return;
+    }
+    const dot = document.createElement("div");
+    dot.className = "landed";
+    dot.innerHTML = toppingSVG(name);
+    document.getElementById("landed").appendChild(dot);
+    document.querySelectorAll(".chip")[step].classList.add("done");
+    step++; score += 10; streak++; updateHud(); playSound("tap");
+    if (step === order.length) {
+      busy = true; coins += 5 + order.length; score += 20; served++; updateHud(); showHearts(); playSound("serve");
+      document.getElementById("message").textContent = "Yay! " + customer.name + " loves it!";
+      setTimeout(function () { if (served % 5 === 0) { showBreakAd(newOrder); } else { newOrder(); } }, 1500);
+    } else {
+      document.getElementById("message").textContent = "Good! Now tap " + order[step] + ".";
+    }
+  }
+  document.querySelectorAll(".topping").forEach(function (button) {
+    button.innerHTML = toppingSVG(button.dataset.topping) + button.dataset.topping;
+    button.addEventListener("click", function () { tapTopping(button.dataset.topping); });
+  });
+  document.getElementById("playButton").addEventListener("click", function () {
+    document.getElementById("startScreen").classList.add("hidden");
+    paused = false;
+    if (soundOn) sounds.music.play().catch(function () {});
+  });
+  document.getElementById("howButton").addEventListener("click", function () {
+    document.getElementById("cardTitle").textContent = "How to Play";
+    document.getElementById("cardText").textContent = "Look at the order bubble. Tap the toppings in the same order. A wrong tap only breaks your streak. There is no timer, so take your time.";
+    document.getElementById("playButton").textContent = "Play";
+  });
+  document.getElementById("pauseButton").addEventListener("click", function () {
+    paused = true;
+    document.getElementById("cardTitle").textContent = "Paused";
+    document.getElementById("cardText").textContent = "Take a little break. Your pancake is waiting.";
+    document.getElementById("playButton").textContent = "Resume";
+    document.getElementById("startScreen").classList.remove("hidden");
+  });
+  document.getElementById("soundButton").addEventListener("click", function () {
+    soundOn = !soundOn;
+    this.textContent = soundOn ? "Sound: On" : "Sound: Off";
+    if (soundOn) { sounds.music.play().catch(function () {}); } else { sounds.music.pause(); }
+  });
+  document.getElementById("restartButton").addEventListener("click", function () {
+    score = 0; coins = 0; streak = 0; served = 0; paused = false;
+    updateHud(); newOrder();
+  });
+  newOrder(); updateHud();
+</script>
+</body>
+</html>
